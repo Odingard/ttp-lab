@@ -1,0 +1,33 @@
+name: ci
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+      - run: npm ci
+      - name: typecheck
+        run: npm run typecheck
+      - name: lint
+        run: npm run lint
+      - name: format
+        run: npm run format
+      - name: test (parity + firewall + behavior + gate + dsa-peas)
+        run: npm test
+      - name: build
+        run: npm run build
+      - name: study reproduces v0.2 from seed
+        run: npm run study -- --out results/ci-study.json
+      - name: DSA-PEAS signed examples conform (AL2 + AL3)
+        run: npm run validate -- spec/dsa-peas/examples/records.json --keyring spec/dsa-peas/examples/keyring.json
+      - name: DSA-PEAS trace export conforms (AL2)
+        run: npm run validate -- examples/coding-agent.evidence.json
