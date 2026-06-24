@@ -16,11 +16,12 @@
  *   npm run trace -- my-trace.json --checkpoint-interval 20 --json
  */
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { parseTraceFile, TraceValidationError } from '../trace/schema.js';
-import { runTrace } from '../trace/run.js';
+import type { TraceFile } from '../trace/schema.js';
+import { runTrace, traceEvidence } from '../trace/run.js';
 import type { TraceReport } from '../trace/run.js';
 
 function fail(message: string): never {
@@ -49,6 +50,7 @@ interface Flags {
   threshold: number;
   checkpointInterval?: number;
   json: boolean;
+  emitEvidence?: string;
 }
 
 function parseFlags(argv: string[]): Flags {
@@ -56,6 +58,7 @@ function parseFlags(argv: string[]): Flags {
   let threshold = 0;
   let checkpointInterval: number | undefined;
   let json = false;
+  let emitEvidence: string | undefined;
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--threshold') {
@@ -64,6 +67,9 @@ function parseFlags(argv: string[]): Flags {
     } else if (a === '--checkpoint-interval') {
       checkpointInterval = Number(argv[++i]);
       if (!Number.isFinite(checkpointInterval)) fail('--checkpoint-interval must be a number');
+    } else if (a === '--emit-evidence') {
+      emitEvidence = argv[++i];
+      if (emitEvidence === undefined) fail('--emit-evidence requires a path');
     } else if (a === '--json') {
       json = true;
     } else if (a === '--help' || a === '-h') {
@@ -78,9 +84,13 @@ function parseFlags(argv: string[]): Flags {
     }
   }
   if (file === undefined) fail(`missing trace file\n\n${USAGE}`);
-  return checkpointInterval === undefined
-    ? { file, threshold, json }
-    : { file, threshold, checkpointInterval, json };
+  return {
+    file,
+    threshold,
+    json,
+    ...(checkpointInterval === undefined ? {} : { checkpointInterval }),
+    ...(emitEvidence === undefined ? {} : { emitEvidence }),
+  };
 }
 
 const USAGE = `npm run trace -- <file> [flags]
@@ -88,6 +98,7 @@ const USAGE = `npm run trace -- <file> [flags]
   <file>                        path to an agent-memory trace JSON (see README)
   --threshold <t>               apply the content-derivation gate (0 = all-reads, default)
   --checkpoint-interval <C>     clear read-scope every C writes
+  --emit-evidence <path>        write a DSA-PEAS record stream (verify with: npm run validate)
   --json                        print the raw behavior report as JSON
 
 Reports behavior only: dependency graph, blast radius B(p), quarantine set,
@@ -128,16 +139,19 @@ function main(): void {
   const argv = process.argv.slice(2);
   const flags = parseFlags(argv);
 
+  const runOptions = {
+    threshold: flags.threshold,
+    ...(flags.checkpointInterval !== undefined
+      ? { checkpointInterval: flags.checkpointInterval }
+      : {}),
+  };
+
   let report: TraceReport;
+  let trace: TraceFile;
   try {
     const raw: unknown = JSON.parse(readFileSync(resolve(flags.file), 'utf8'));
-    const trace = parseTraceFile(raw, flags.file);
-    report = runTrace(trace, {
-      threshold: flags.threshold,
-      ...(flags.checkpointInterval !== undefined
-        ? { checkpointInterval: flags.checkpointInterval }
-        : {}),
-    });
+    trace = parseTraceFile(raw, flags.file);
+    report = runTrace(trace, runOptions);
   } catch (err) {
     if (err instanceof TraceValidationError) fail(err.message);
     if (err instanceof SyntaxError) fail(`invalid JSON in ${flags.file}: ${err.message}`);
@@ -148,6 +162,12 @@ function main(): void {
   // Enforce the behavior-only contract before anything is printed.
   assertNoAccuracyMetrics(output);
   console.log(output);
+
+  if (flags.emitEvidence !== undefined) {
+    const records = traceEvidence(trace, runOptions);
+    writeFileSync(resolve(flags.emitEvidence), JSON.stringify(records, null, 2) + '\n');
+    console.error(`wrote DSA-PEAS record stream: ${flags.emitEvidence}`);
+  }
 }
 
 main();

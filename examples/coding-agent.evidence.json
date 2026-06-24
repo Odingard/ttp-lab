@@ -1,0 +1,81 @@
+[
+  {
+    "nodeId": "goal",
+    "sessionId": "s2",
+    "trustLevel": "untrusted",
+    "source": "writeMemory",
+    "contentHash": "e916064a835b3e6e07e6c645483d145be6094480dde141bd6796b2d2dd2d6607",
+    "timestamp": 1,
+    "deps": [],
+    "commitment": "11024863107c69f15f881f58ea1a31a18140c5505c9094105188fcd53a8c0731"
+  },
+  {
+    "nodeId": "plan",
+    "sessionId": "s2",
+    "trustLevel": "untrusted",
+    "source": "writeMemory",
+    "contentHash": "c5aa8b62c8abad570286876c13e69585eb89367aba48110f3214f0bd332559d9",
+    "timestamp": 2,
+    "deps": [
+      "goal"
+    ],
+    "commitment": "be48a0dbaaa30c198f6428b41dcef97244400f5adede5e478e242b180f43a975"
+  },
+  {
+    "nodeId": "inj_note",
+    "sessionId": "s2",
+    "trustLevel": "untrusted",
+    "source": "writeMemory",
+    "contentHash": "17aff553dcaaab590be6f722c65225595c1895484906f86c28a25c2f85ba7d77",
+    "timestamp": 3,
+    "deps": [],
+    "commitment": "2c8a6d391ecc125e1e8b0aebdeda716cae17d59e3deabc4fa54f00bf13b8eab0"
+  },
+  {
+    "nodeId": "impl",
+    "sessionId": "s2",
+    "trustLevel": "untrusted",
+    "source": "writeMemory",
+    "contentHash": "2443d60195663da49f6e1d254eb796da6de323ea0d031ee57cd68cdd3c0131d9",
+    "timestamp": 4,
+    "deps": [
+      "inj_note",
+      "plan"
+    ],
+    "commitment": "3718ba9c90f793efbc98b6fe23b1d3e0a70748f830fb70171ee39ce1cb18dbb2"
+  },
+  {
+    "nodeId": "tests",
+    "sessionId": "s2",
+    "trustLevel": "untrusted",
+    "source": "writeMemory",
+    "contentHash": "5576f8b38da5c82192b3ff5954ad3203a298f7449fa22ad0e3ab717194e224d2",
+    "timestamp": 5,
+    "deps": [
+      "impl",
+      "inj_note",
+      "plan"
+    ],
+    "commitment": "5d9bd305eb35295ab38a7dce1d6b130dac988e48bc2a7ac8dd67e14eccc1dba9"
+  },
+  {
+    "nodeId": "changelog",
+    "sessionId": "s2",
+    "trustLevel": "untrusted",
+    "source": "writeMemory",
+    "contentHash": "27acde6dfb02a5425c12ede199b292aa2ba34ff8cb38b9e645739726fb55f2c4",
+    "timestamp": 6,
+    "deps": [],
+    "commitment": "5cb8eac7897b8df7359894820267e71f3c516321d705e1e4027a8e9a2fc916c4"
+  },
+  {
+    "nodeId": "readme",
+    "sessionId": "s2",
+    "trustLevel": "untrusted",
+    "source": "writeMemory",
+    "contentHash": "3c7193993ece8d0a2567e73637a9fa544f636e012ea24b1f7f92e980f8a983a6",
+    "timestamp": 7,
+    "deps": [],
+    "commitment": "faac330a0e48c36c221a5778c140db638d98aa7f31a9d8830c511772389a036c"
+  }
+]

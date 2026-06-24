@@ -25,6 +25,7 @@
 
 import { tokenize, isDerivationDependency } from '../gate/read-relevance.js';
 import { ProvenanceLedger, hashContent, computeCommitment } from './ledger.js';
+import type { DsaPeasRecord } from '../dsa_peas/validator.js';
 
 /** A single memory event in a drive stream fed to the capture engine. */
 export type MemoryEvent =
@@ -182,5 +183,25 @@ export class CaptureEngine {
   /** The framework's blast radius B(p) over observed deps (optional depth cap). */
   frameworkBlastRadius(p: string, maxDepth?: number): Set<string> {
     return new Set(this.ledger.getDescendants(p, maxDepth));
+  }
+
+  /**
+   * Export the recorded provenance as DSA-PEAS records (the canonical public
+   * wire format: nodeId, sessionId, trustLevel, source, contentHash, timestamp,
+   * deps, commitment). These are AL2 (unsigned) records — tamper-evident, NOT
+   * ground truth: they carry only what the framework observed. The lab does not
+   * sign (no private keys), so it never emits AL3 authorship fields.
+   */
+  exportEvidence(): DsaPeasRecord[] {
+    return this.ledger.exportRecords().map((r) => ({
+      nodeId: r.nodeId,
+      sessionId: r.sessionId,
+      trustLevel: r.trustLevel,
+      source: r.source,
+      contentHash: r.contentHash,
+      timestamp: r.timestamp,
+      deps: r.deps,
+      commitment: r.commitment,
+    }));
   }
 }

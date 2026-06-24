@@ -218,4 +218,14 @@ export class ProvenanceLedger {
   allNodes(): readonly string[] {
     return [...this.records.keys()];
   }
+
+  /** A single provenance record by node id (undefined if not recorded). */
+  getRecord(nodeId: string): ProvenanceRecord | undefined {
+    return this.records.get(nodeId);
+  }
+
+  /** Every persisted record, in insertion order — the exportable evidence set. */
+  exportRecords(): readonly ProvenanceRecord[] {
+    return [...this.records.values()];
+  }
 }

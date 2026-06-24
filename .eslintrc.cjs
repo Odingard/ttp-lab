@@ -19,7 +19,12 @@ module.exports = {
       // The behavior-only firewall: the trace path and the shared engine must
       // never reach the oracle, the metrics, or any ground truth. This is what
       // makes the trace path structurally unable to compute accuracy.
-      files: ['src/trace/**/*.ts', 'src/engine/**/*.ts', 'src/gate/**/*.ts'],
+      files: [
+        'src/trace/**/*.ts',
+        'src/engine/**/*.ts',
+        'src/gate/**/*.ts',
+        'src/dsa_peas/**/*.ts',
+      ],
       rules: {
         'no-restricted-imports': [
           'error',

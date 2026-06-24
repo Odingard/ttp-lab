@@ -9,11 +9,13 @@
  * NOT computed (see README "Scope & Limits"). The lint rule
  * `no-restricted-imports` and the trace tests enforce this separation.
  *
- * Depends on: ../engine/capture.ts, ../engine/ledger.ts, ./schema.ts. NO oracle.
+ * Depends on: ../engine/capture.ts, ../engine/ledger.ts, ../dsa_peas/validator.ts,
+ * ./schema.ts. NO oracle.
  */
 
 import { CaptureEngine } from '../engine/capture.js';
 import type { TaintAnnotation } from '../engine/ledger.js';
+import type { DsaPeasRecord } from '../dsa_peas/validator.js';
 import { toMemoryEvents } from './schema.js';
 import type { TraceFile } from './schema.js';
 
@@ -54,8 +56,8 @@ export interface TraceReport {
   readonly audit: readonly TaintAnnotation[];
 }
 
-/** Build the dependency graph, contain the poison, and report behavior only. */
-export function runTrace(trace: TraceFile, options: TraceRunOptions = {}): TraceReport {
+/** Construct the capture engine for a trace and replay its events. */
+function replayTrace(trace: TraceFile, options: TraceRunOptions): CaptureEngine {
   const threshold = options.threshold ?? 0;
   const engine = new CaptureEngine({
     ...(threshold > 0 ? { dependencyGate: { threshold } } : {}),
@@ -64,6 +66,22 @@ export function runTrace(trace: TraceFile, options: TraceRunOptions = {}): Trace
       : {}),
   });
   engine.replay(toMemoryEvents(trace));
+  return engine;
+}
+
+/**
+ * Export the trace run as a DSA-PEAS record stream (tamper-evident records:
+ * hashes, claimed deps, commitments) — the canonical public wire format,
+ * verifiable with `npm run validate`. Behavior-only: no ground truth.
+ */
+export function traceEvidence(trace: TraceFile, options: TraceRunOptions = {}): DsaPeasRecord[] {
+  return replayTrace(trace, options).exportEvidence();
+}
+
+/** Build the dependency graph, contain the poison, and report behavior only. */
+export function runTrace(trace: TraceFile, options: TraceRunOptions = {}): TraceReport {
+  const threshold = options.threshold ?? 0;
+  const engine = replayTrace(trace, options);
 
   const { ledger } = engine;
   const nodes = [...ledger.allNodes()];

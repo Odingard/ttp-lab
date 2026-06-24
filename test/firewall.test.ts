@@ -39,7 +39,7 @@ function importsOf(file: string): string[] {
 
 describe('behavior-only firewall', () => {
   const FORBIDDEN_FOR_TRACE = /(oracle|metrics|\/study\/)/;
-  const tracePathDirs = ['engine', 'gate', 'trace'];
+  const tracePathDirs = ['engine', 'gate', 'trace', 'dsa_peas'];
 
   for (const sub of tracePathDirs) {
     it(`src/${sub} never imports oracle / study / metrics`, () => {
@@ -54,9 +54,19 @@ describe('behavior-only firewall', () => {
     });
   }
 
-  it('the trace CLI never imports oracle / study / metrics', () => {
-    for (const spec of importsOf(join(SRC, 'bin', 'trace.ts'))) {
-      expect(FORBIDDEN_FOR_TRACE.test(spec), `bin/trace.ts imports "${spec}"`).toBe(false);
+  for (const cli of ['trace.ts', 'validate.ts']) {
+    it(`the ${cli} CLI never imports oracle / study / metrics`, () => {
+      for (const spec of importsOf(join(SRC, 'bin', cli))) {
+        expect(FORBIDDEN_FOR_TRACE.test(spec), `bin/${cli} imports "${spec}"`).toBe(false);
+      }
+    });
+  }
+
+  it('the DSA-PEAS validator is self-contained (node:crypto only)', () => {
+    for (const spec of importsOf(join(SRC, 'dsa_peas', 'validator.ts'))) {
+      expect(spec, `validator.ts imports "${spec}" — the validator must stay dependency-free`).toBe(
+        'node:crypto',
+      );
     }
   });
 
