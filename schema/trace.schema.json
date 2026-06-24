@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/Odingard/ttp-lab/blob/main/schema/trace.schema.json",
+  "title": "ttp-lab agent-memory trace",
+  "description": "A documented description of an agent's memory reads/writes plus the designated poisoned write, run through record -> trace -> contain (behavior only).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["poison", "events"],
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Optional human-readable label for the trace."
+    },
+    "poison": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The id of the write event to treat as the poison whose blast radius is contained."
+    },
+    "events": {
+      "type": "array",
+      "description": "The ordered stream of memory operations.",
+      "items": { "$ref": "#/definitions/event" }
+    }
+  },
+  "definitions": {
+    "event": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "id", "content"],
+          "properties": {
+            "op": { "const": "write" },
+            "id": { "type": "string", "minLength": 1 },
+            "content": { "type": "string" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op", "id"],
+          "properties": {
+            "op": { "const": "read" },
+            "id": { "type": "string", "minLength": 1 },
+            "content": {
+              "type": "string",
+              "description": "Optional explicit content for a read of an externally-sourced value never written in the trace; otherwise the value last written to id is observed."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op"],
+          "properties": {
+            "op": { "const": "reset" },
+            "carried": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "Optional ids re-seeded into the new session's read-scope (read-once carry across sessions)."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op"],
+          "properties": {
+            "op": { "const": "checkpoint" }
+          }
+        }
+      ]
+    }
+  }
+}

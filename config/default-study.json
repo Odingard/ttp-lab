@@ -1,0 +1,13 @@
+{
+  "name": "readrel-study",
+  "seeds": [1337, 7, 42, 101, 2024],
+  "topology": { "label": "forest-mid", "depth": 5, "fanIn": 4 },
+  "sessionLength": 200,
+  "ignoredReadRatio": 1,
+  "thresholds": [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9],
+  "surfaceFidelities": [0, 0.25, 0.5, 0.75, 1],
+  "inheritFraction": 0.6,
+  "conceptsPerNode": 6,
+  "sharedVocabRate": 0.15,
+  "sharedPool": 50
+}
