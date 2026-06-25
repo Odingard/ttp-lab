@@ -14,7 +14,7 @@ The study path reports accuracy (precision / recall / over-containment) because 
 authors the ground truth**. The trace path reports **behavior only** — on a real trace there is no
 ground truth to score against, so the runner is **structurally unable** to print accuracy metrics.
 
-- Paper / archive (v0.2): [`10.5281/zenodo.20793382`](https://doi.org/10.5281/zenodo.20793382)
+- Paper / archive (v0.2): [`10.5281/zenodo.20793382`](https://doi.org/10.5281/zenodo.20793382); (v0.3): [`10.5281/zenodo.20838847`](https://doi.org/10.5281/zenodo.20838847)
 - Wire format: DSA-PEAS (Dependency-Signed, Authorship-Provable Evidence of Storage) — see
   [Conformance & DSA-PEAS](#conformance--dsa-peas).
 - License: [MIT](./LICENSE). No private dependencies, no secrets, no native modules.
